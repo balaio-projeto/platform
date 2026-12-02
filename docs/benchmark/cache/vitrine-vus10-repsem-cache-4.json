@@ -1,0 +1,1 @@
+{"vus":10,"repeticao":"sem-cache-4","duracao":"30s","requisicoes":8784,"vazao_por_s":292.6405804540732,"p50_ms":31.475067000000003,"p95_ms":50.42220235,"p99_ms":67.0243144,"falhas_taxa":0}

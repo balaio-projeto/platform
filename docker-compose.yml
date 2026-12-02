@@ -22,6 +22,17 @@ services:
       retries: 20
       start_period: 10s
 
+  catalog-redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:${CATALOG_REDIS_HOST_PORT:-6380}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   catalog-service:
     image: balaio/catalog-service:local
     build:
@@ -29,6 +40,9 @@ services:
       dockerfile: Dockerfile
     environment:
       CATALOG_SERVICE_PORT: "8081"
+      CATALOG_CACHE_ENABLED: ${CATALOG_CACHE_ENABLED:-true}
+      CATALOG_REDIS_HOST: catalog-redis
+      CATALOG_REDIS_PORT: "6379"
       CATALOG_DB_URL: jdbc:postgresql://catalog-db:5432/${CATALOG_DB_NAME:-balaio_catalog}
       CATALOG_DB_USERNAME: ${CATALOG_DB_USERNAME:-balaio_catalog_app}
       CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD:-${DB_PASSWORD:-balaio-local-db}}
@@ -52,6 +66,9 @@ services:
         condition: service_healthy
       profile-service:
         condition: service_healthy
+      catalog-redis:
+        condition: service_healthy
+        required: false
 
   api-gateway:
     image: balaio/api-gateway:local
