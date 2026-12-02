@@ -1,6 +1,6 @@
 # ADR-003: Manter as consultas do catálogo otimizadas no PostgreSQL, sem introduzir CQRS ou cache.
 
-- **Status:** Proposta
+- **Status:** Proposta. A parte sobre cache foi substituída pelo [ADR-008](adr-008-adotar-cache-redis-na-vitrine-do-catalogo.md) em 2026-12-02; o restante (sem CQRS nem banco de leitura) continua valendo.
 - **Data:** 2026-11-23
 - **Autor:** MATHEUS ANDRADE SILVA (mas7@cesar.school)
 - **Turma:** Embarque (segundas)

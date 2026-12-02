@@ -2,6 +2,21 @@
 
 Ambiente de desenvolvimento local do Balaio. Cada aplicação tem seu repositório e sua imagem. O Compose monta a rede, os bancos PostgreSQL e os containers que você escolher iniciar.
 
+## Visão geral
+
+Balaio é o marketplace da economia criativa e do artesanato de Pernambuco, feito para o Projeto Integrador Origem (Desenvolvimento Web, 2026.2). Conecta compradores, artesãos e administradores.
+
+| Item | Onde |
+|---|---|
+| Aplicação publicada | https://balaio.torreszx.space |
+| Arquitetura, diagrama e decisões | [`docs/arquitetura.md`](docs/arquitetura.md) e [`docs/adr/`](docs/adr/) |
+| Rotas da API e autenticação | [`docs/api.md`](docs/api.md) e `openapi.yaml` do `api-gateway` |
+| Uso de IA | [`docs/uso-de-ia.md`](docs/uso-de-ia.md) (geral) e `Balaio-Front/Frontend/docs/uso-de-ia.md` (detalhe do frontend) |
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
+| Backend | Spring Boot em 6 serviços, PostgreSQL por serviço, JWT RS256 |
+| Deploy | Dokploy, com as imagens construídas a partir de cada repositório |
+| Variáveis de ambiente | `.env.example` neste repositório e em cada serviço |
+
 ## Antes de começar
 
 **Requisitos**
@@ -39,7 +54,7 @@ Repo/
 └── platform/
 ```
 
-**Administrador.** Para entrar como administrador (curadoria), defina `ADMIN_EMAIL` e `ADMIN_SENHA_INICIAL` (mínimo de 6 caracteres) no `.env` **antes** da primeira subida. Sem isso a pilha funciona normalmente, só não existe conta de administrador. Contas comuns podem ser cadastradas pela tela. O admin é criado com troca de senha obrigatória; para o roteiro E2E real do frontend (`npm run test:e2e:real`), defina também `QA_ADMIN_SENHA`, a senha que o preparador de dados grava na primeira troca e usa depois (ver `Balaio-Front/Frontend/docs/qa/matriz-telas.md`).
+**Administrador.** Para entrar como administrador (curadoria), defina `ADMIN_EMAIL` e `ADMIN_SENHA_INICIAL` (mínimo de 8 caracteres) no `.env` **antes** da primeira subida. Sem isso a pilha funciona normalmente, só não existe conta de administrador. Contas comuns podem ser cadastradas pela tela. O admin é criado com troca de senha obrigatória; para o roteiro E2E real do frontend (`npm run test:e2e:real`), defina também `QA_ADMIN_SENHA`, a senha que o preparador de dados grava na primeira troca e usa depois (ver `Balaio-Front/Frontend/docs/qa/matriz-telas.md`).
 
 ## O que é configurado automaticamente
 
@@ -77,7 +92,7 @@ pwsh -File scripts/start-local.ps1
 
 O script exige PowerShell 7.2+ e faz a mais: cria o `.env` se faltar (com senha de banco e token interno aleatórios), inicia o Docker Desktop se necessário, recusa iniciar se o banco do perfil tiver migrations legadas (veja [Volumes antigos do perfil](#volumes-antigos-do-perfil)), sobe os bancos primeiro e depois faz build e espera a saúde de todos os serviços. Use `-NoBuild` para reaproveitar as imagens e `-Check` para só verificar. Ele nunca remove volumes, redefine senhas, altera históricos Flyway nem atualiza código.
 
-Em ambos, o Compose usa senhas locais demonstrativas para os bancos e um token interno local, e o `profile-service` gera o par JWT RSA num volume: o volume da chave privada é montado só nele, e os demais serviços recebem apenas a chave pública. O `.env` é opcional; as variáveis estão em `.env.example`. Não use esses defaults fora do computador de desenvolvimento. O administrador inicial só é criado se `ADMIN_EMAIL` e `ADMIN_SENHA_INICIAL` (mínimo de 6 caracteres) estiverem no `.env`; contas comuns podem ser cadastradas normalmente.
+Em ambos, o Compose usa senhas locais demonstrativas para os bancos e um token interno local, e o `profile-service` gera o par JWT RSA num volume: o volume da chave privada é montado só nele, e os demais serviços recebem apenas a chave pública. O `.env` é opcional; as variáveis estão em `.env.example`. Não use esses defaults fora do computador de desenvolvimento. O administrador inicial só é criado se `ADMIN_EMAIL` e `ADMIN_SENHA_INICIAL` (mínimo de 8 caracteres) estiverem no `.env`; contas comuns podem ser cadastradas normalmente.
 
 Para pagar de fato no sandbox, forneça opcionalmente `MERCADOPAGO_ENVIRONMENT=sandbox`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`, `MERCADOPAGO_NOTIFICATION_URL` (HTTPS público) e `FRONTEND_RETURN_URL` (HTTPS público). Sem o conjunto completo, o commerce inicia, mas `POST /api/v1/checkout` retorna 503. Configuração parcial ou de produção é recusada. Use conta de teste vendedora e compradora distintas; veja [roteiro PI-54](../commerce-service/docs/PI-54-checkout-pro-sandbox.md). Não versione valores dessas variáveis.
 
