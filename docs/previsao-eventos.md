@@ -24,9 +24,9 @@ Em Balaio-Front/Frontend, com o Chrome instalado, aponte PREVISAO_E2E_GATEWAY pa
 
 ### Evidência de 5 de dezembro de 2026
 
-O lote recife-pe:open-meteo:20261205T00Z veio da Open-Meteo e foi conferido em MongoDB e PostgreSQL locais. Após reexecutar a janela pelo deployment, havia um documento bronze e 169 linhas prata. O carimbo 18h UTC de 6 de dezembro tinha 28,7 °C, 0 mm e 31% no bronze e na prata. O detalhe publicado pelo gateway exibiu 27 a 29,2 °C, 0,2 mm no evento e pico horário de 31%, das 14h às 15h locais.
+Em 5 de dezembro, a execução manual da pipeline concluiu as tarefas de bronze, transformação e publicação. O Neon de escrita passou a conter o lote `recife-pe:open-meteo:20261205T00Z` e 169 medições horárias. A leitura da view `previsao.leitura_horaria_v1` com a credencial dedicada do Balaio retornou as mesmas 169 linhas. Para `2026-12-06 18:00 UTC`, a linha do Neon tinha 28,7 °C, 0 mm e 31% de probabilidade; a resposta do gateway tinha a mesma coleta (`2026-12-05T05:12:09Z`), o pico de 31% no intervalo das 14h às 15h em Recife (carimbo de fim às 18h UTC) e faixa de 27 a 29,2 °C, com acumulado de 0,2 mm no intervalo do evento.
 
-A infraestrutura de teste executou o deployment de seis horas por disparo programado manualmente e uma execução automática de teste com cadência de um minuto no Prefect local. A precedência de um lote novo foi testada com dados de teste no PostgreSQL. O esquema e o cadastro recife-pe foram verificados no Neon da disciplina. O MongoDB Atlas ultrapassou o limite de conexão no handshake TLS. A demonstração integrada com Atlas e carga da previsão no Neon fica pendente de acesso ao Atlas e da credencial dedicada de leitura no Neon.
+O percurso validado é Open-Meteo → Atlas (bronze) → pipeline → Neon (prata/view) → `events-service` → gateway. O frontend pede o detalhe ao gateway com cache desativado; ele não recebe credenciais nem abre conexão direta com o Neon. Para reproduzir a comparação no Neon, consulte a linha de `ponto_id = 'recife-pe'` e `instante = '2026-12-06T18:00:00Z'`; a tela apresenta um resumo do intervalo do evento, por isso a precipitação acumulada da tela não é igual à precipitação de uma única hora.
 
 ## Uso acadêmico e comercial
 
