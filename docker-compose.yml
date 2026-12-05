@@ -197,7 +197,7 @@ services:
     profiles: [extended]
     image: balaio/commerce-service:local
     build:
-      context: ../commerce-service
+      context: ${COMMERCE_CONTEXT:-../commerce-service}
       dockerfile: Dockerfile
     environment:
       COMMERCE_SERVICE_PORT: "8083"
@@ -309,6 +309,12 @@ services:
       dockerfile: Dockerfile
     environment:
       EVENTS_SERVICE_PORT: "8085"
+      EVENTOS_PREVISAO_HABILITADA: ${EVENTOS_PREVISAO_HABILITADA:-false}
+      EVENTOS_PREVISAO_JDBC_URL: ${EVENTOS_PREVISAO_JDBC_URL:-}
+      EVENTOS_PREVISAO_USUARIO: ${EVENTOS_PREVISAO_USUARIO:-}
+      EVENTOS_PREVISAO_SENHA: ${EVENTOS_PREVISAO_SENHA:-}
+      EVENTOS_PREVISAO_VALIDADE_HORAS: ${EVENTOS_PREVISAO_VALIDADE_HORAS:-12}
+      EVENTOS_PREVISAO_TIMEOUT_SEGUNDOS: ${EVENTOS_PREVISAO_TIMEOUT_SEGUNDOS:-2}
       SPRING_DATASOURCE_URL: jdbc:postgresql://events-db:5432/balaio_events
       SPRING_DATASOURCE_USERNAME: balaio_events_app
       SPRING_DATASOURCE_PASSWORD: ${EVENTS_DB_PASSWORD:-${DB_PASSWORD:-balaio-local-db}}
